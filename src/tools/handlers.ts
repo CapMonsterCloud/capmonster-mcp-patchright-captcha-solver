@@ -1,4 +1,4 @@
-import { readFile, writeFile } from "node:fs/promises";
+import { readFile, stat, writeFile } from "node:fs/promises";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import type { Dialog, Frame, Locator, Page } from "patchright";
 import type { BrowserManager } from "../browser/manager.js";
@@ -62,6 +62,33 @@ function truncate(value: string, max?: number): { text: string; truncated: boole
   const limit = max ?? 100_000;
   if (value.length <= limit) return { text: value, truncated: false, length: value.length };
   return { text: value.slice(0, limit), truncated: true, length: value.length };
+}
+
+const ARGS_FILE_MAX_BYTES = 1_000_000;
+
+// Reads a JSON file for the `args_file` parameter. The file's content is never
+// put into an error message: it can hold a one-time token or other secret.
+async function loadArgsFile(path: string): Promise<unknown> {
+  let size: number;
+  try {
+    size = (await stat(path)).size;
+  } catch {
+    throw new Error(`args_file: cannot read ${path}`);
+  }
+  if (size > ARGS_FILE_MAX_BYTES) {
+    throw new Error(`args_file: ${path} is ${size} bytes, the limit is ${ARGS_FILE_MAX_BYTES}`);
+  }
+  let raw: string;
+  try {
+    raw = await readFile(path, "utf8");
+  } catch {
+    throw new Error(`args_file: cannot read ${path}`);
+  }
+  try {
+    return JSON.parse(raw);
+  } catch {
+    throw new Error(`args_file: ${path} is not valid JSON`);
+  }
 }
 
 function text(value: unknown): ToolResult {
@@ -364,6 +391,7 @@ export async function handleTool(manager: BrowserManager, name: string, args: un
     }
     case "browser_evaluate": {
       const parsed = evaluateSchema.parse(args);
+      const codeArgs = parsed.args_file ? await loadArgsFile(parsed.args_file) : parsed.args;
       const page = await manager.getPage();
       const target: Page | Frame = parsed.frameSelector ? await frameFor(page, parsed.frameSelector) : page;
       // Patchright runs page.evaluate in an isolated stealth world by default;
@@ -380,14 +408,18 @@ export async function handleTool(manager: BrowserManager, name: string, args: un
       const code = parsed.function ?? parsed.script;
       if (code) {
         const result = await evaluate(
-          (script: string) => Function(`"use strict"; return (${script})`)(),
-          code,
+          (o: { script: string; args: unknown }) => Function("args", `"use strict"; return (${o.script})`)(o.args),
+          { script: code, args: codeArgs },
           isolated,
         );
         return text(result);
       }
       if (parsed.expression) {
-        const result = await evaluate(new Function(`return (${parsed.expression})`), undefined, isolated);
+        const result = await evaluate(
+          (o: { expression: string; args: unknown }) => Function("args", `return (${o.expression})`)(o.args),
+          { expression: parsed.expression, args: codeArgs },
+          isolated,
+        );
         return text(result);
       }
       return text({ ok: false, error: "Provide function, expression, or script" });
@@ -535,9 +567,10 @@ export async function handleTool(manager: BrowserManager, name: string, args: un
         arg?: unknown,
         isolatedContext?: boolean,
       ) => Promise<unknown>;
+      const codeArgs = parsed.args_file ? await loadArgsFile(parsed.args_file) : parsed.args;
       const result = await evaluate(
-        (opts: { script: string; args?: unknown[] }) => Function("args", opts.script)(opts.args),
-        { script: parsed.script, args: parsed.args },
+        (opts: { script: string; args?: unknown }) => Function("args", opts.script)(opts.args),
+        { script: parsed.script, args: codeArgs },
         isolated,
       );
       return text(result);
