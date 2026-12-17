@@ -102,6 +102,7 @@ Get your key from the [CapMonster Cloud Dashboard](https://dash.capmonster.cloud
 - **`world: "main"` opt-in** — `browser_evaluate` / `browser_run_code_unsafe` can run in the page's real world to see/call page-defined globals (default stays isolated/stealth)
 - **`browser_find`** — search the current aria snapshot for text/regex, cheaper than a full `browser_snapshot`
 - **`browser_save_blob`** — save a Blob/data URL produced by page code to disk
+- **`args_file`** — `browser_evaluate` / `browser_run_code_unsafe` read a JSON file on disk and pass it to the code as `args`, so a large value (e.g. a solved-captcha token) is never re-typed into the call; the counterpart of `browser_save_blob` (page → file)
 - **3 transports** — stdio, SSE, Streamable HTTP (`/mcp`)
 - **Persistent profiles** — real Chrome profile, reuse across sessions
 - **Multi-page** — tab management (new, list, switch, close)
@@ -271,6 +272,7 @@ Shipped:
 - ✅ `world: "main"` opt-in for `browser_evaluate` / `browser_run_code_unsafe`
 - ✅ aria-snapshot search (`browser_find`)
 - ✅ save Blob/data URL output to disk (`browser_save_blob`)
+- ✅ `args_file` for `browser_evaluate` / `browser_run_code_unsafe` (JSON file on disk → `args` in the page code)
 
 Next:
 

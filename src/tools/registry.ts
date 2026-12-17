@@ -242,6 +242,13 @@ export const tools: Tool[] = [
           type: "string",
           description: "Run inside this iframe (CSS selector) instead of the top-level page — reaches cross-origin iframe content that plain JS (element.contentDocument) cannot, the same way browser_click/browser_fill/browser_type already do.",
         },
+        args: {
+          description: "Value exposed to the code as the variable `args` (use it in 'expression'/'script', e.g. expression:\"window.cb(args.token)\").",
+        },
+        args_file: {
+          type: "string",
+          description: "Path to a JSON file on this machine. The server reads and parses it and passes the parsed value to the code as the variable `args`, so a large value (e.g. a solved-captcha token saved by capmonster get_task_result_wait with result_file) never has to be re-typed into the call. The file must be valid JSON of at most 1 MB. Use instead of `args`, not together with it.",
+        },
       },
     },
   },
@@ -375,6 +382,10 @@ export const tools: Tool[] = [
       properties: {
         script: { type: "string" },
         args: { type: "array", items: {} },
+        args_file: {
+          type: "string",
+          description: "Path to a JSON file on this machine. The server reads and parses it and passes the parsed value to the code as the variable `args`, so a large value (e.g. a solved-captcha token saved by capmonster get_task_result_wait with result_file) never has to be re-typed into the call. The file must be valid JSON of at most 1 MB. Use instead of `args`, not together with it.",
+        },
         world: {
           type: "string",
           enum: ["isolated", "main"],

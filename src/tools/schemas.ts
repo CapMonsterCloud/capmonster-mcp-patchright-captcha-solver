@@ -131,8 +131,16 @@ export const evaluateSchema = z.object({
   // document (confirmed live: reading location.href with frameSelector set
   // returned the parent page's URL, not the iframe's).
   frameSelector: z.string().min(1).optional(),
+  // Value exposed to the code as the variable `args`. args_file is the same,
+  // read from a JSON file on disk by this server so a large value (e.g. a
+  // solved-captcha token) never has to be re-typed into the call. Only one of
+  // the two may be given.
+  args: z.unknown().optional(),
+  args_file: z.string().min(1).optional(),
 }).refine(v => v.function || v.expression || v.script, {
   message: "Provide function, expression, or script",
+}).refine(v => !(v.args !== undefined && v.args_file), {
+  message: "Provide args or args_file, not both",
 });
 
 export const saveBlobSchema = z.object({
@@ -205,9 +213,13 @@ export const fillFormSchema = z.object({
 export const runCodeSchema = z.object({
   script: z.string().min(1),
   args: z.array(z.unknown()).optional(),
+  // Read `args` from this JSON file on disk instead (see evaluateSchema).
+  args_file: z.string().min(1).optional(),
   // See evaluateSchema.world. "main" runs in the page's real world so
   // page-defined globals are reachable; default "isolated" keeps stealth.
   world: z.enum(["isolated", "main"]).optional(),
+}).refine(v => !(v.args !== undefined && v.args_file), {
+  message: "Provide args or args_file, not both",
 });
 
 export const addInitScriptSchema = z.object({
