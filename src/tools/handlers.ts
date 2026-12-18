@@ -407,9 +407,16 @@ export async function handleTool(manager: BrowserManager, name: string, args: un
       ) => Promise<unknown>;
       const code = parsed.function ?? parsed.script;
       if (code) {
+        // `function` is a function expression ("() => ..."): call it, passing
+        // `args`. Without the call, evaluating it only returned the function
+        // itself, which serializes to undefined. The deprecated `script` is a
+        // plain expression and is only evaluated.
         const result = await evaluate(
-          (o: { script: string; args: unknown }) => Function("args", `"use strict"; return (${o.script})`)(o.args),
-          { script: code, args: codeArgs },
+          (o: { script: string; args: unknown; call: boolean }) => {
+            const value = Function("args", `"use strict"; return (${o.script})`)(o.args);
+            return o.call && typeof value === "function" ? value(o.args) : value;
+          },
+          { script: code, args: codeArgs, call: parsed.function !== undefined },
           isolated,
         );
         return text(result);

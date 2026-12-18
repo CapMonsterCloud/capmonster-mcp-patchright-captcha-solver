@@ -33,11 +33,11 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/CapMonsterCloud/capmonster-mcp-patchright.git"
+    "url": "git+https://github.com/CapMonsterCloud/capmonster-mcp-patchright-captcha-solver.git"
   },
-  "homepage": "https://github.com/CapMonsterCloud/capmonster-mcp-patchright#readme",
+  "homepage": "https://github.com/CapMonsterCloud/capmonster-mcp-patchright-captcha-solver#readme",
   "bugs": {
-    "url": "https://github.com/CapMonsterCloud/capmonster-mcp-patchright/issues"
+    "url": "https://github.com/CapMonsterCloud/capmonster-mcp-patchright-captcha-solver/issues"
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.29.0",
@@ -64,10 +64,11 @@
     "test:init-script": "node test/init-script.test.mjs",
     "test:save-blob": "node test/save-blob.test.mjs",
     "test:args-file": "node test/args-file.test.mjs",
+    "test:evaluate-function": "node test/evaluate-function.test.mjs",
     "test:proxy-reuse-guard": "node test/proxy-reuse-guard.test.mjs",
     "test:evaluate-frame-selector": "node test/evaluate-frame-selector.test.mjs",
     "test:owners": "npm run build && node test/owner-scope.test.mjs",
-    "test": "npm run build && npm run test:humanize && npm run test:patchright && npm run test:mainworld && npm run test:init-script && npm run test:save-blob && npm run test:args-file && npm run test:proxy-reuse-guard && npm run test:evaluate-frame-selector && node test/owner-scope.test.mjs",
+    "test": "npm run build && npm run test:humanize && npm run test:patchright && npm run test:mainworld && npm run test:init-script && npm run test:save-blob && npm run test:args-file && npm run test:evaluate-function && npm run test:proxy-reuse-guard && npm run test:evaluate-frame-selector && node test/owner-scope.test.mjs",
     "release:check": "npm ci && npm run lint && npm test && npm publish --dry-run",
     "prepublishOnly": "npm run build"
   }
